@@ -2,9 +2,7 @@
 
 **Keep what matters.**
 
-Shot is a local-first screenshot management app for Android and iOS, built with Flutter.
-
-The goal is simple: make screenshot cleanup faster and more deliberate. Instead of manually selecting hundreds of screenshots, users can review them one at a time using intuitive swipe gestures.
+Shot is a Tinder-based screenshot manager application built using Dart and Python on Flutter SDK.
 
 ## Project Status
 
