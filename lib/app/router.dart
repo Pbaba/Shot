@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/discovery/presentation/discovery_screen.dart';
+
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
@@ -11,11 +13,7 @@ final GoRouter appRouter = GoRouter(
       path: '/',
       name: 'home',
       builder: (BuildContext context, GoRouterState state) {
-        return const Scaffold(
-          body: Center(
-            child: Text('Shot - Keep what matters.'),
-          ),
-        );
+        return const DiscoveryScreen();
       },
       routes: <RouteBase>[
         GoRoute(

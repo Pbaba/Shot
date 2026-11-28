@@ -79,8 +79,8 @@ class ReconciliationService {
           sessionId: sessionId,
         );
         alreadyMissingCount++;
-  continue;
-}
+        continue;
+      }
 
       validBatchIds.add(id);
     }

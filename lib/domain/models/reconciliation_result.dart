@@ -26,7 +26,8 @@ class ReconciliationResult {
       unresolvedInconclusiveCount;
 
   bool get hasUnresolved => totalUnresolved > 0;
-  bool get allSucceeded => deletedConfirmedCount + alreadyMissingCount == totalRequested;
+  bool get allSucceeded =>
+      deletedConfirmedCount + alreadyMissingCount == totalRequested;
 
   factory ReconciliationResult.empty() {
     return const ReconciliationResult(

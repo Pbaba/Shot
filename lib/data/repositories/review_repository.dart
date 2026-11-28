@@ -36,7 +36,8 @@ class ReviewRepository implements IReviewRepository {
     final enrichedItems = <ScreenshotItem>[];
     for (final item in items) {
       final state = await reviewDao.getReviewState(item.id);
-      enrichedItems.add(item.copyWith(reviewState: state ?? ReviewState.unreviewed));
+      enrichedItems
+          .add(item.copyWith(reviewState: state ?? ReviewState.unreviewed));
     }
     return enrichedItems;
   }
@@ -54,7 +55,8 @@ class ReviewRepository implements IReviewRepository {
     required ReviewState newState,
     required String sessionId,
   }) async {
-    final prevState = await reviewDao.getReviewState(assetId) ?? ReviewState.unreviewed;
+    final prevState =
+        await reviewDao.getReviewState(assetId) ?? ReviewState.unreviewed;
     final nowMs = DateTime.now().millisecondsSinceEpoch;
 
     // 1. Update current state
@@ -87,18 +89,20 @@ class ReviewRepository implements IReviewRepository {
     }
 
     final restoredState = ReviewState.fromString(poppedRecord.previousState);
-    return ScreenshotItem.fromAssetEntity(entity, state: restoredState);
+    return screenshotItemFromAssetEntity(entity, state: restoredState);
   }
 
   @override
   Future<List<ScreenshotItem>> getPendingDeletions() async {
-    final records = await reviewDao.getRecordsByState(ReviewState.pendingDelete);
+    final records =
+        await reviewDao.getRecordsByState(ReviewState.pendingDelete);
     final items = <ScreenshotItem>[];
 
     for (final rec in records) {
       final entity = await mediaLibraryService.obtainForId(rec.assetId);
       if (entity != null) {
-        items.add(ScreenshotItem.fromAssetEntity(entity, state: ReviewState.pendingDelete));
+        items.add(screenshotItemFromAssetEntity(entity,
+            state: ReviewState.pendingDelete));
       }
     }
     return items;
@@ -106,7 +110,9 @@ class ReviewRepository implements IReviewRepository {
 
   @override
   Stream<List<String>> watchPendingDeletionIds() {
-    return reviewDao.watchPendingDeletions().map((records) => records.map((r) => r.assetId).toList());
+    return reviewDao
+        .watchPendingDeletions()
+        .map((records) => records.map((r) => r.assetId).toList());
   }
 
   @override
@@ -124,5 +130,6 @@ class ReviewRepository implements IReviewRepository {
   Future<int> getKeptCount() => reviewDao.countByState(ReviewState.kept);
 
   @override
-  Future<int> getPendingDeleteCount() => reviewDao.countByState(ReviewState.pendingDelete);
+  Future<int> getPendingDeleteCount() =>
+      reviewDao.countByState(ReviewState.pendingDelete);
 }

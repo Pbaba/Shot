@@ -77,10 +77,12 @@ class MockMediaLibraryService implements IMediaLibraryService {
     required int page,
     required int size,
     String? customDirectoryPath,
-  }) async => [];
+  }) async =>
+      [];
 
   @override
-  Future<int> getTotalScreenshotCount({String? customDirectoryPath}) async => _existingAssets.length;
+  Future<int> getTotalScreenshotCount({String? customDirectoryPath}) async =>
+      _existingAssets.length;
 }
 
 class FakeReviewDao implements ReviewDao {
@@ -97,7 +99,8 @@ class FakeReviewDao implements ReviewDao {
   }
 
   @override
-  Future<ReviewState?> getReviewState(String assetId) async => storedStates[assetId];
+  Future<ReviewState?> getReviewState(String assetId) async =>
+      storedStates[assetId];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -108,7 +111,8 @@ class FakeReviewDao implements ReviewDao {
 // ---------------------------------------------------------------------------
 
 void main() {
-  group('ReconciliationService Unit Tests (Phase 2 & 3 Safety Specification)', () {
+  group('ReconciliationService Unit Tests (Phase 2 & 3 Safety Specification)',
+      () {
     late FakeReviewDao fakeDao;
     late MockPermissionService mockPerm;
     late MockMediaLibraryService mockMedia;
@@ -125,7 +129,8 @@ void main() {
       );
     });
 
-    test('Scenario 1: Confirmed Deletion under full authorized access', () async {
+    test('Scenario 1: Confirmed Deletion under full authorized access',
+        () async {
       mockMedia.seedAssets(['asset_001']);
       mockPerm.currentState = PermissionState.authorized;
 
@@ -136,11 +141,15 @@ void main() {
 
       expect(result.deletedConfirmedCount, equals(1));
       expect(result.unresolvedRetainedCount, equals(0));
-      expect(result.perAssetOutcomes['asset_001'], equals(ReviewState.deletedConfirmed));
-      expect(fakeDao.storedStates['asset_001'], equals(ReviewState.deletedConfirmed));
+      expect(result.perAssetOutcomes['asset_001'],
+          equals(ReviewState.deletedConfirmed));
+      expect(fakeDao.storedStates['asset_001'],
+          equals(ReviewState.deletedConfirmed));
     });
 
-    test('Scenario 2: User denial / cancel preserves asset as unresolvedRetained', () async {
+    test(
+        'Scenario 2: User denial / cancel preserves asset as unresolvedRetained',
+        () async {
       mockMedia.seedAssets(['asset_002']);
       mockMedia.simulateUserDenial = true; // User tapped "Deny"
       mockPerm.currentState = PermissionState.authorized;
@@ -152,11 +161,15 @@ void main() {
 
       expect(result.deletedConfirmedCount, equals(0));
       expect(result.unresolvedRetainedCount, equals(1));
-      expect(result.perAssetOutcomes['asset_002'], equals(ReviewState.unresolvedRetained));
-      expect(fakeDao.storedStates['asset_002'], equals(ReviewState.unresolvedRetained));
+      expect(result.perAssetOutcomes['asset_002'],
+          equals(ReviewState.unresolvedRetained));
+      expect(fakeDao.storedStates['asset_002'],
+          equals(ReviewState.unresolvedRetained));
     });
 
-    test('Scenario 3: Permission Revocation safely flags unresolvedInaccessible (NEVER deleted)', () async {
+    test(
+        'Scenario 3: Permission Revocation safely flags unresolvedInaccessible (NEVER deleted)',
+        () async {
       mockMedia.seedAssets(['asset_003']);
       // Simulate permission loss
       mockPerm.currentState = PermissionState.denied;
@@ -168,11 +181,15 @@ void main() {
 
       expect(result.deletedConfirmedCount, equals(0));
       expect(result.unresolvedInaccessibleCount, equals(1));
-      expect(result.perAssetOutcomes['asset_003'], equals(ReviewState.unresolvedInaccessible));
-      expect(fakeDao.storedStates['asset_003'], equals(ReviewState.unresolvedInaccessible));
+      expect(result.perAssetOutcomes['asset_003'],
+          equals(ReviewState.unresolvedInaccessible));
+      expect(fakeDao.storedStates['asset_003'],
+          equals(ReviewState.unresolvedInaccessible));
     });
 
-    test('Scenario 4: iOS Limited Authorization flags unselected assets as unresolvedInaccessible', () async {
+    test(
+        'Scenario 4: iOS Limited Authorization flags unselected assets as unresolvedInaccessible',
+        () async {
       mockMedia.seedAssets(['asset_004']);
       mockPerm.currentState = PermissionState.limited;
 
@@ -183,10 +200,12 @@ void main() {
 
       expect(result.deletedConfirmedCount, equals(0));
       expect(result.unresolvedInaccessibleCount, equals(1));
-      expect(result.perAssetOutcomes['asset_004'], equals(ReviewState.unresolvedInaccessible));
+      expect(result.perAssetOutcomes['asset_004'],
+          equals(ReviewState.unresolvedInaccessible));
     });
 
-    test('Scenario 5: MediaStore lookup exception flags unresolvedInconclusive', () async {
+    test('Scenario 5: MediaStore lookup exception flags unresolvedInconclusive',
+        () async {
       mockMedia.seedAssets(['asset_005']);
       mockMedia.setThrowException('asset_005');
       mockPerm.currentState = PermissionState.authorized;
@@ -198,10 +217,13 @@ void main() {
 
       expect(result.deletedConfirmedCount, equals(0));
       expect(result.unresolvedInconclusiveCount, equals(1));
-      expect(result.perAssetOutcomes['asset_005'], equals(ReviewState.unresolvedInconclusive));
+      expect(result.perAssetOutcomes['asset_005'],
+          equals(ReviewState.unresolvedInconclusive));
     });
 
-    test('Scenario 6: Pre-batch check catches already_missing file and excludes from OS call', () async {
+    test(
+        'Scenario 6: Pre-batch check catches already_missing file and excludes from OS call',
+        () async {
       // Do NOT seed asset_006 in media library (already missing)
       mockPerm.currentState = PermissionState.authorized;
 
@@ -212,8 +234,10 @@ void main() {
 
       expect(result.alreadyMissingCount, equals(1));
       expect(result.deletedConfirmedCount, equals(0));
-      expect(result.perAssetOutcomes['asset_006'], equals(ReviewState.alreadyMissing));
-      expect(fakeDao.storedStates['asset_006'], equals(ReviewState.alreadyMissing));
+      expect(result.perAssetOutcomes['asset_006'],
+          equals(ReviewState.alreadyMissing));
+      expect(fakeDao.storedStates['asset_006'],
+          equals(ReviewState.alreadyMissing));
     });
   });
 }

@@ -29,25 +29,30 @@ class ReviewDao extends DatabaseAccessor<AppDatabase> with _$ReviewDaoMixin {
 
   /// Retrieves the current persistent state of an asset, or null if unreviewed.
   Future<ReviewState?> getReviewState(String assetId) async {
-    final query = select(reviewedScreenshots)..where((tbl) => tbl.assetId.equals(assetId));
+    final query = select(reviewedScreenshots)
+      ..where((tbl) => tbl.assetId.equals(assetId));
     final record = await query.getSingleOrNull();
     return record != null ? ReviewState.fromString(record.reviewState) : null;
   }
 
   /// Retrieves all records matching a specific review state.
   Future<List<ReviewedScreenshotRecord>> getRecordsByState(ReviewState state) {
-    return (select(reviewedScreenshots)..where((tbl) => tbl.reviewState.equals(state.value))).get();
+    return (select(reviewedScreenshots)
+          ..where((tbl) => tbl.reviewState.equals(state.value)))
+        .get();
   }
 
   /// Watches all pending deletion records reactively.
   Stream<List<ReviewedScreenshotRecord>> watchPendingDeletions() {
     return (select(reviewedScreenshots)
-          ..where((tbl) => tbl.reviewState.equals(ReviewState.pendingDelete.value)))
+          ..where(
+              (tbl) => tbl.reviewState.equals(ReviewState.pendingDelete.value)))
         .watch();
   }
 
   /// Batch updates multiple asset states in a single transaction.
-  Future<void> batchUpdateState(List<String> assetIds, ReviewState newState) async {
+  Future<void> batchUpdateState(
+      List<String> assetIds, ReviewState newState) async {
     await batch((b) {
       for (final id in assetIds) {
         b.update(

@@ -37,7 +37,8 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       final query = select(reviewHistory)
         ..where((tbl) => tbl.sessionId.equals(sessionId))
         ..orderBy([
-          (tbl) => OrderingTerm(expression: tbl.actionTimestamp, mode: OrderingMode.desc),
+          (tbl) => OrderingTerm(
+              expression: tbl.actionTimestamp, mode: OrderingMode.desc),
           (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.desc),
         ])
         ..limit(1);
@@ -46,7 +47,8 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       if (latestRecord == null) return null;
 
       // Restore the prior state in reviewed_screenshots
-      await (update(reviewedScreenshots)..where((tbl) => tbl.assetId.equals(latestRecord.assetId)))
+      await (update(reviewedScreenshots)
+            ..where((tbl) => tbl.assetId.equals(latestRecord.assetId)))
           .write(
         ReviewedScreenshotsCompanion(
           reviewState: Value(latestRecord.previousState),
@@ -55,7 +57,9 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
       );
 
       // Remove the popped entry from history
-      await (delete(reviewHistory)..where((tbl) => tbl.id.equals(latestRecord.id))).go();
+      await (delete(reviewHistory)
+            ..where((tbl) => tbl.id.equals(latestRecord.id)))
+          .go();
 
       return latestRecord;
     });
@@ -63,6 +67,8 @@ class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
 
   /// Clears undo history for a specific session.
   Future<int> clearSessionHistory(String sessionId) {
-    return (delete(reviewHistory)..where((tbl) => tbl.sessionId.equals(sessionId))).go();
+    return (delete(reviewHistory)
+          ..where((tbl) => tbl.sessionId.equals(sessionId)))
+        .go();
   }
 }
