@@ -84,11 +84,14 @@ class ReviewRepository implements IReviewRepository {
 
     final entity = await mediaLibraryService.obtainForId(poppedRecord.assetId);
     if (entity == null) {
-      // Asset missing or inaccessible
+      // Asset missing or inaccessible: do not restore into active review queue.
       return null;
     }
 
     final restoredState = ReviewState.fromString(poppedRecord.previousState);
+    if (restoredState.isTerminal) {
+      return null;
+    }
     return screenshotItemFromAssetEntity(entity, state: restoredState);
   }
 
@@ -99,10 +102,14 @@ class ReviewRepository implements IReviewRepository {
     final items = <ScreenshotItem>[];
 
     for (final rec in records) {
-      final entity = await mediaLibraryService.obtainForId(rec.assetId);
-      if (entity != null) {
-        items.add(screenshotItemFromAssetEntity(entity,
-            state: ReviewState.pendingDelete));
+      try {
+        final entity = await mediaLibraryService.obtainForId(rec.assetId);
+        if (entity != null) {
+          items.add(screenshotItemFromAssetEntity(entity,
+              state: ReviewState.pendingDelete));
+        }
+      } catch (_) {
+        // Skip assets that fail to resolve without crashing the deletion list.
       }
     }
     return items;
@@ -119,11 +126,15 @@ class ReviewRepository implements IReviewRepository {
   Future<ReconciliationResult> executeBatchDeletion({
     required List<String> candidateIds,
     required String sessionId,
-  }) {
-    return reconciliationService.reconcileBatchDeletion(
+  }) async {
+    final result = await reconciliationService.reconcileBatchDeletion(
       candidateIds: candidateIds,
       sessionId: sessionId,
     );
+    if (result.deletedConfirmedCount > 0 || result.alreadyMissingCount > 0) {
+      await historyDao.clearSessionHistory(sessionId);
+    }
+    return result;
   }
 
   @override

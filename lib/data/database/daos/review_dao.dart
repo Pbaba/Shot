@@ -17,12 +17,20 @@ class ReviewDao extends DatabaseAccessor<AppDatabase> with _$ReviewDaoMixin {
     int? timestampMs,
   }) async {
     final nowMs = timestampMs ?? DateTime.now().millisecondsSinceEpoch;
-    await into(reviewedScreenshots).insertOnConflictUpdate(
+    await into(reviewedScreenshots).insert(
       ReviewedScreenshotsCompanion.insert(
         assetId: assetId,
         reviewState: state.value,
         reviewedAt: nowMs,
         sessionId: sessionId,
+      ),
+      onConflict: DoUpdate(
+        (old) => ReviewedScreenshotsCompanion(
+          reviewState: Value(state.value),
+          reviewedAt: Value(nowMs),
+          sessionId: Value(sessionId),
+        ),
+        target: [reviewedScreenshots.assetId],
       ),
     );
   }
