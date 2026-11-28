@@ -60,13 +60,13 @@ class PhotoManagerMediaLibraryService implements IMediaLibraryService {
   Future<AssetPathEntity?> _getScreenshotsAlbum({String? customDirectoryPath}) async {
     if (Platform.isIOS || Platform.isMacOS) {
       // Query iOS Screenshots Smart Album
-      final darwinFilter = PMDarwinPathFilter(
+      const darwinFilter = PMDarwinPathFilter(
         type: [PMDarwinAssetCollectionType.smartAlbum],
         subType: [PMDarwinAssetCollectionSubtype.smartAlbumScreenshots],
       );
       final paths = await PhotoManager.getAssetPathList(
         type: RequestType.image,
-        pathFilterOption: PMPathFilter(darwin: darwinFilter),
+        pathFilterOption: const PMPathFilter(darwin: darwinFilter),
       );
       return paths.isNotEmpty ? paths.first : null;
     } else if (Platform.isAndroid) {
