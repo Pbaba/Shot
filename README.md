@@ -25,20 +25,6 @@ Shot is designed around a simple interaction model:
 
 Deletion is deliberately non-destructive until the user confirms it.
 
-## Design Philosophy
-
-Shot follows a minimal, editorial visual direction.
-
-| Element | Design choice |
-|---|---|
-| Background | Warm off-white `#F7F5F0` |
-| Primary text | Near-black `#171717` |
-| Accent | Muted olive `#71816A` |
-| Headings | Libre Baskerville |
-| Interface | Inter |
-
-The interface prioritizes clarity, restraint, and usability.
-
 ## Tech Stack
 
 - **Framework:** Flutter
